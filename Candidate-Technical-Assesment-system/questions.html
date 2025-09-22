@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen flex justify-center items-center bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500">
+
+
+  <div id="quizContainer" class="flex flex-col bg-white/20 backdrop-blur-lg border border-white/30 shadow-2xl gap-6 rounded-2xl w-[90%] max-w-2xl p-8 text-white">
+    <h2 id="question" class="text-2xl font-bold drop-shadow-md"></h2>
+    
+    <div id="options" class="flex flex-col gap-4"></div>
+    
+    <p id="timerText" class="font-bold bg-red-500 text-center py-2 rounded-[50px] w-[50%] text-yellow-300 text-lg"></p>
+    
+    <button id="nextBtn" 
+      class="mt-4 px-6 py-3 bg-gradient-to-r from-teal-400 to-blue-500 text-white rounded-lg shadow-lg hover:shadow-xl hover:scale-[1.05] transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+      disabled>
+      Next
+    </button>
+  </div>
+
+  <script>
+
+    const questionBank = {
+  JavaScript: [
+    { question: "Which keyword is used to declare a variable in JavaScript?", options: ["var", "int", "let", "define"], answer: "let" },
+    { question: "Which symbol is used for comments in JavaScript?", options: ["//", "#", "<!-- -->", "/* */"], answer: "//" },
+    { question: "Which method is used to parse a string to integer in JavaScript?", options: ["parseInt()", "parse()", "toInt()", "int()"], answer: "parseInt()" },
+    { question: "Which company developed JavaScript?", options: ["Google", "Netscape", "Microsoft", "Oracle"], answer: "Netscape" },
+    { question: "What is the default value of uninitialized variables in JavaScript?", options: ["null", "undefined", "0", "false"], answer: "undefined" }
+  ],
+
+  Python: [
+    { question: "What is the keyword to define a function in Python?", options: ["function", "def", "fun", "lambda"], answer: "def" },
+    { question: "Which symbol is used for comments in Python?", options: ["//", "#", "/* */", "<!-- -->"], answer: "#" },
+    { question: "What is the output of: type([])?", options: ["list", "dict", "set", "tuple"], answer: "list" },
+    { question: "Which method is used to add an item to a list in Python?", options: ["append()", "add()", "insert()", "push()"], answer: "append()" },
+    { question: "What is the keyword used to handle exceptions in Python?", options: ["try", "catch", "except", "error"], answer: "except" }
+  ],
+
+  Java: [
+    { question: "Which method is the entry point of a Java program?", options: ["start()", "main()", "execute()", "run()"], answer: "main()" },
+    { question: "Which keyword is used to inherit a class in Java?", options: ["implement", "inherits", "extends", "super"], answer: "extends" },
+    { question: "Which of these is not a Java primitive type?", options: ["int", "float", "String", "char"], answer: "String" },
+    { question: "What is the size of an int in Java?", options: ["2 bytes", "4 bytes", "8 bytes", "16 bytes"], answer: "4 bytes" },
+    { question: "Which package is automatically imported in every Java program?", options: ["java.lang", "java.util", "java.io", "java.sql"], answer: "java.lang" }
+  ],
+
+  C: [
+    { question: "Which header file is needed for printf?", options: ["<conio.h>", "<stdio.h>", "<stdlib.h>", "<string.h>"], answer: "<stdio.h>" },
+    { question: "Which operator is used to access the value at an address in C?", options: ["*", "&", "->", "."], answer: "*" },
+    { question: "Which function is used to allocate memory in C?", options: ["alloc()", "malloc()", "calloc()", "new"], answer: "malloc()" },
+    { question: "Which keyword is used to define a constant in C?", options: ["const", "define", "static", "final"], answer: "const" },
+    { question: "Which loop is guaranteed to execute at least once?", options: ["for", "while", "do...while", "foreach"], answer: "do...while" }
+  ],
+
+  "C++": [
+    { question: "Which operator is used for input in C++?", options: ["cin>>", ">>", "<<", "scanf"], answer: ">>" },
+    { question: "Which concept allows the same function name with different parameters?", options: ["Overloading", "Overriding", "Encapsulation", "Polymorphism"], answer: "Overloading" },
+    { question: "Which keyword is used to define a class in C++?", options: ["struct", "class", "object", "def"], answer: "class" },
+    { question: "Which feature of OOP in C++ allows one class to acquire properties of another?", options: ["Encapsulation", "Inheritance", "Abstraction", "Polymorphism"], answer: "Inheritance" },
+    { question: "Which header file is used for input and output streams in C++?", options: ["<iostream>", "<stdio.h>", "<stdlib.h>", "<fstream>"], answer: "<iostream>" }
+  ]
+};
+
+
+    //  Load thw user Selection
+    const selectedLanguages = JSON.parse(localStorage.getItem("selectedLanguages")) || [];
+    const timerLimit = parseInt(localStorage.getItem("timer")) || 60;
+
+    // Collectthe  question for selected languages
+    let questions = [];
+    selectedLanguages.forEach(lang => {
+      if (questionBank[lang]) {
+        questions = questions.concat(questionBank[lang]);
+      }
+    });
+
+    let currentIndex = 0;
+    let score = 0;
+    let timer;
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const timerText = document.getElementById("timerText");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function startTimer(seconds) {
+      let timeLeft = seconds;
+      timerText.textContent = `⏳ Time left: ${timeLeft}s`;
+      timer = setInterval(() => {
+        timeLeft--;
+        timerText.textContent = `⏳ Time left: ${timeLeft}s`;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          handleNext();
+        }
+      }, 1000);
+    }
+
+    function showQuestion() {
+      clearInterval(timer);
+      startTimer(timerLimit);
+      nextBtn.disabled = true;
+
+      const q = questions[currentIndex];
+      questionEl.textContent = q.question;
+      optionsEl.innerHTML = "";
+
+      q.options.forEach(opt => {
+        const label = document.createElement("label");
+        label.className = "flex items-center gap-2 p-3 rounded-xl border border-white/30 bg-white/10 hover:bg-white/20 cursor-pointer transition";
+        
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "option";
+        radio.value = opt;
+        radio.className = "accent-teal-400";
+
+        radio.addEventListener("change", () => {
+          nextBtn.disabled = false;
+        });
+
+        label.appendChild(radio);
+        label.appendChild(document.createTextNode(opt));
+        optionsEl.appendChild(label);
+      });
+    }
+
+    function handleNext() {
+      clearInterval(timer);
+      const selectedOption = document.querySelector('input[name="option"]:checked');
+      if (selectedOption && selectedOption.value === questions[currentIndex].answer) {
+        score++;
+      }
+
+      currentIndex++;
+      if (currentIndex < questions.length) {
+        showQuestion();
+      } else {
+        localStorage.setItem("score", score);
+        localStorage.setItem("total", questions.length);
+        window.location.href = "/results.html";
+      }
+    }
+
+    nextBtn.addEventListener("click", handleNext);
+
+    // Start the Quiz
+    if (questions.length > 0) {
+      showQuestion();
+    } else {
+      document.getElementById("quizContainer").innerHTML = "<h2>No questions available for selected languages.</h2>";
+    }
+  </script>
+</body>
+</html>

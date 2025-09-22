@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Results</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 flex justify-center items-center min-h-screen text-white">
+  <div class="bg-gray-800 p-8 rounded-xl shadow-xl text-center w-[90%] max-w-md">
+    <h1 class="text-3xl font-bold mb-4">Quiz Results</h1>
+    <p id="resultText" class="text-xl mb-4"></p>
+
+    <!-- progress bar here -->
+    <div class="w-full bg-gray-700 rounded-full h-6 mb-4 relative">
+      <div id="progress-fill" class="bg-green-500 h-6 rounded-full transition-all duration-700 ease-out" style="width: 0%;"></div>
+      <span id="progress-text" class="absolute inset-0 flex justify-center items-center text-sm font-bold"></span>
+    </div>
+
+    <a href="/index.html" class="mt-6 inline-block px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-lg">Restart Quiz</a>
+  </div>
+
+  <script>
+    const score = parseInt(localStorage.getItem("score")) || 0;
+    const total = parseInt(localStorage.getItem("total")) || 0;
+
+    const fill = document.getElementById("progress-fill");
+    const text = document.getElementById("progress-text");
+
+    const value = total > 0 ? Math.round((score / total) * 100) : 0;
+
+    // Animate the progress bar
+    setTimeout(() => {
+      fill.style.width = value + "%";
+      text.textContent = value + "%";
+    }, 300);
+
+    // Show the result text
+    document.getElementById("resultText").textContent =
+      `You scored ${score} out of ${total}`;
+  </script>
+</body>
+</html>

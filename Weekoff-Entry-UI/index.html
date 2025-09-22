@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Work Calendar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-6">
+
+  <div class="bg-white shadow-md rounded-lg max-w-5xl mx-auto p-6">
+
+    <h2 class="text-xl font-semibold mb-4">Add Work Calendar</h2>
+
+
+    <label class="flex items-center space-x-2 mb-4">
+      <input type="checkbox" id="halfWeekend" class="w-4 h-4 text-blue-600 accent-blue-600 rounded">
+      <span class="text-gray-700">Half working day & half weekend</span>
+    </label>
+
+
+    <div class="overflow-x-auto">
+      <table id="calendar" class="w-full border border-gray-300 text-sm">
+        <thead class="bg-gray-100">
+          <tr>
+            <th class="border p-2">Day</th>
+            <th class="border p-2">All</th>
+            <th class="border p-2">1st</th>
+            <th class="border p-2">2nd</th>
+            <th class="border p-2">3rd</th>
+            <th class="border p-2">4th</th>
+            <th class="border p-2">5th</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+
+    <div class="flex justify-end space-x-3 mt-6">
+      <button class="px-4 py-2 rounded bg-gray-200 text-gray-700">Cancel</button>
+      <button class="px-4 py-2 rounded bg-blue-600 text-white">Save</button>
+    </div>
+  </div>
+
+  <script>
+    const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    const tbody = document.querySelector("#calendar tbody");
+    const halfWeekend = document.getElementById("halfWeekend");
+
+    // Function to render table
+    function renderTable(showDropdowns) {
+      tbody.innerHTML = "";
+
+      days.forEach(day => {
+        const row = document.createElement("tr");
+
+        // Day name
+        const dayCell = document.createElement("td");
+        dayCell.textContent = day;
+        dayCell.className = "border p-2 text-center font-medium";
+        row.appendChild(dayCell);
+
+        // "All" checkbox
+        const allCell = document.createElement("td");
+        allCell.className = "border p-2 text-center";
+        const allCheckbox = document.createElement("input");
+        allCheckbox.type = "checkbox";
+        allCheckbox.className = "w-4 h-4 text-blue-600 rounded";
+        allCell.appendChild(allCheckbox);
+        row.appendChild(allCell);
+
+        // 5 columns
+        for (let i = 1; i <= 5; i++) {
+          const td = document.createElement("td");
+          td.className = "border p-2 text-center";
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.className = "w-4 h-4 text-blue-600 accent-blue-600 rounded mr-2";
+
+          td.appendChild(checkbox);
+
+          if (showDropdowns) {
+            const select = document.createElement("select");
+            select.className = "border rounded px-2 py-1 text-sm";
+            ["Full Day", "1st Half", "2nd Half"].forEach(opt => {
+              const option = document.createElement("option");
+              option.value = opt;
+              option.textContent = opt;
+              select.appendChild(option);
+            });
+            td.appendChild(select);
+          }
+
+          row.appendChild(td);
+        }
+
+        tbody.appendChild(row);
+      });
+    }
+
+
+    renderTable(false);
+
+    
+    halfWeekend.addEventListener("change", (e) => {
+      renderTable(e.target.checked);
+    });
+  </script>
+</body>
+</html>
